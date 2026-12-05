@@ -25,7 +25,7 @@ std::size_t Graph::edgeCount() const noexcept {
 }
 
 bool Graph::addVertex(const Vertex& vertex) {
-    if (adjacency_.contains(vertex)) {
+    if (adjacency_.find(vertex) != adjacency_.end()) {
         return false;
     }
     adjacency_.emplace(vertex, std::unordered_map<Vertex, int>{});
@@ -37,7 +37,7 @@ bool Graph::addEdge(const Vertex& from, const Vertex& to, int weight) {
     addVertex(to);
 
     auto& neighbors = adjacency_.at(from);
-    if (neighbors.contains(to)) {
+    if (neighbors.find(to) != neighbors.end()) {
         return false;
     }
     neighbors.emplace(to, weight);
@@ -45,7 +45,7 @@ bool Graph::addEdge(const Vertex& from, const Vertex& to, int weight) {
 }
 
 bool Graph::removeVertex(const Vertex& vertex) {
-    if (!adjacency_.contains(vertex)) {
+    if (adjacency_.find(vertex) == adjacency_.end()) {
         return false;
     }
 
@@ -58,26 +58,26 @@ bool Graph::removeVertex(const Vertex& vertex) {
 }
 
 bool Graph::removeEdge(const Vertex& from, const Vertex& to) {
-    if (!adjacency_.contains(from)) {
+    if (adjacency_.find(from) == adjacency_.end()) {
         return false;
     }
     return adjacency_.at(from).erase(to) > 0;
 }
 
 bool Graph::containsVertex(const Vertex& vertex) const {
-    return adjacency_.contains(vertex);
+    return adjacency_.find(vertex) != adjacency_.end();
 }
 
 bool Graph::containsEdge(const Vertex& from, const Vertex& to) const {
-    if (!adjacency_.contains(from)) {
+    if (adjacency_.find(from) == adjacency_.end()) {
         return false;
     }
-    return adjacency_.at(from).contains(to);
+    return adjacency_.at(from).find(to) != adjacency_.at(from).end();
 }
 
 std::vector<Graph::Vertex> Graph::neighbors(const Vertex& vertex) const {
     std::vector<Vertex> result;
-    if (!adjacency_.contains(vertex)) {
+    if (adjacency_.find(vertex) == adjacency_.end()) {
         return result;
     }
 
@@ -90,7 +90,7 @@ std::vector<Graph::Vertex> Graph::neighbors(const Vertex& vertex) const {
 }
 
 int Graph::weight(const Vertex& from, const Vertex& to) const {
-    if (!adjacency_.contains(from)) {
+    if (adjacency_.find(from) == adjacency_.end()) {
         return 0;
     }
     const auto& neighbors = adjacency_.at(from);
@@ -99,14 +99,14 @@ int Graph::weight(const Vertex& from, const Vertex& to) const {
 }
 
 std::size_t Graph::inDegree(const Vertex& vertex) const {
-    if (!adjacency_.contains(vertex)) {
+    if (adjacency_.find(vertex) == adjacency_.end()) {
         return 0;
     }
 
     std::size_t count = 0;
     for (const auto& [from, neighbors] : adjacency_) {
         (void)from;
-        if (neighbors.contains(vertex)) {
+        if (neighbors.find(vertex) != neighbors.end()) {
             ++count;
         }
     }
@@ -114,7 +114,7 @@ std::size_t Graph::inDegree(const Vertex& vertex) const {
 }
 
 std::size_t Graph::outDegree(const Vertex& vertex) const {
-    if (!adjacency_.contains(vertex)) {
+    if (adjacency_.find(vertex) == adjacency_.end()) {
         return 0;
     }
     return adjacency_.at(vertex).size();
@@ -144,7 +144,7 @@ std::vector<std::pair<Graph::Vertex, Graph::Vertex>> Graph::edges() const {
 
 std::vector<Graph::Vertex> Graph::bfs(const Vertex& start) const {
     std::vector<Vertex> result;
-    if (!adjacency_.contains(start)) {
+    if (adjacency_.find(start) == adjacency_.end()) {
         return result;
     }
 
@@ -159,7 +159,7 @@ std::vector<Graph::Vertex> Graph::bfs(const Vertex& start) const {
         result.push_back(current);
 
         for (const Vertex& neighbor : neighbors(current)) {
-            if (!visited.contains(neighbor)) {
+            if (visited.find(neighbor) == visited.end()) {
                 visited.insert(neighbor);
                 pending.push(neighbor);
             }
@@ -169,7 +169,7 @@ std::vector<Graph::Vertex> Graph::bfs(const Vertex& start) const {
 }
 
 std::vector<Graph::Vertex> Graph::dfs(const Vertex& start) const {
-    if (!adjacency_.contains(start)) {
+    if (adjacency_.find(start) == adjacency_.end()) {
         return {};
     }
 
@@ -178,7 +178,7 @@ std::vector<Graph::Vertex> Graph::dfs(const Vertex& start) const {
 }
 
 bool Graph::hasPath(const Vertex& from, const Vertex& to) const {
-    if (!adjacency_.contains(from) || !adjacency_.contains(to)) {
+    if (adjacency_.find(from) == adjacency_.end() || adjacency_.find(to) == adjacency_.end()) {
         return false;
     }
 
@@ -197,7 +197,7 @@ bool Graph::hasPath(const Vertex& from, const Vertex& to) const {
         }
 
         for (const Vertex& neighbor : neighbors(current)) {
-            if (!visited.contains(neighbor)) {
+            if (visited.find(neighbor) == visited.end()) {
                 pending.push(neighbor);
             }
         }
@@ -207,7 +207,7 @@ bool Graph::hasPath(const Vertex& from, const Vertex& to) const {
 
 std::vector<Graph::Vertex> Graph::shortestPath(const Vertex& from, const Vertex& to) const {
     std::vector<Vertex> result;
-    if (!adjacency_.contains(from) || !adjacency_.contains(to)) {
+    if (adjacency_.find(from) == adjacency_.end() || adjacency_.find(to) == adjacency_.end()) {
         return result;
     }
 
@@ -233,7 +233,7 @@ std::vector<Graph::Vertex> Graph::shortestPath(const Vertex& from, const Vertex&
         }
     }
 
-    if (!visited.contains(to)) {
+    if (visited.find(to) == visited.end()) {
         return result;
     }
 
@@ -337,7 +337,7 @@ std::vector<Graph::Vertex> Graph::dfsVisit(
     std::unordered_map<Vertex, bool>& visited) const {
 
     std::vector<Vertex> result;
-    if (!adjacency_.contains(vertex) || visited[vertex]) {
+    if (adjacency_.find(vertex) == adjacency_.end() || visited[vertex]) {
         return result;
     }
 
